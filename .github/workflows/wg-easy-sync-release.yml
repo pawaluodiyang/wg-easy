@@ -90,10 +90,10 @@ jobs:
           TAG="${{ steps.sync.outputs.tag }}"
           FILE="wg-easy-$TAG-amd64.tar.gz"
           REL="release-$TAG"
-          if gh release view "$REL" >/dev/null 2>&1; then
-            gh release upload "$REL" "$FILE" --clobber
+          if gh release view "$REL" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$REL" "$FILE" --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$REL" \
+            gh release create "$REL" --repo "$GITHUB_REPOSITORY" \
               --title "wg-easy $TAG (amd64 image)" \
               --notes "Auto-synced from wg-easy/wg-easy $TAG. Download the tar.gz and import into fnOS via Docker image load." \
               "$FILE"

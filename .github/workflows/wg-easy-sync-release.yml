@@ -95,6 +95,6 @@ jobs:
           else
             gh release create "$REL" --repo "$GITHUB_REPOSITORY" \
               --title "wg-easy $TAG (amd64 image)" \
-              --notes "Auto-synced from wg-easy/wg-easy $TAG. Download the tar.gz and import into fnOS via Docker image load." \
+              --notes "Auto-synced from wg-easy/wg-easy $TAG." \
               "$FILE"
           fi

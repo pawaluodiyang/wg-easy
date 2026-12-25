@@ -59,12 +59,18 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
           # 把上游代码合并进 fork 当前分支：同步代码，同时保留本 workflow 文件
+          # 注：内置 GITHUB_TOKEN 无 workflows 权限时，含 .github/workflows 的推送会被拒，
+          # 此时仅告警，不影响后续从上游 tag 构建与发布
           git checkout "$BRANCH"
           git merge --no-edit "refs/tags/$TAG"
-          git push origin "HEAD:$BRANCH"
+          if ! git push origin "HEAD:$BRANCH"; then
+            echo "::warning::Fork branch push skipped (workflows permission); build continues from upstream tag."
+          fi
 
-          # 把上游 tag 同步到 fork
-          git push --force origin "refs/tags/$TAG"
+          # 尽量把上游 tag 同步到 fork（同样允许因权限不足跳过）
+          if ! git push --force origin "refs/tags/$TAG"; then
+            echo "::warning::Fork tag push skipped (workflows permission); build continues from upstream tag."
+          fi
 
       - name: Build amd64 Docker image from upstream tag
         run: |
